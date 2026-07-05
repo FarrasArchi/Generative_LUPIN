@@ -40,7 +40,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 from omegaconf import OmegaConf
-from models.LUPIN.LUPIN import LUPIN
+from models.GenLUPIN.GenLUPIN import GenLUPIN
 
 # ==========================================
 # TRANSFORMATION AND VISUALIZATION UTILITIES
