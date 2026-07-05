@@ -3,13 +3,11 @@ import os
 import torch
 import numpy as np
 
-# --- FOOLPROOF PATH INJECTION ---
-# Memaksa Python melihat ke dalam folder edm di LUPIN_Duplication
+
 EDM_PATH = "/content/GenLUPIN_Duplication/edm"
 if EDM_PATH not in sys.path:
-    sys.path.insert(0, EDM_PATH)  # insert(0) memaksa path ini jadi prioritas utama!
+    sys.path.insert(0, EDM_PATH)  
 
-# Sekarang baru import modul NVIDIA-nya
 from torch_utils import persistence
 from training import networks
 
