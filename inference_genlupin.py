@@ -40,7 +40,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 from omegaconf import OmegaConf
-from models.GenLUPIN.GenLUPIN import GenLUPIN
+from model.GenLUPIN.GenLUPIN import GenLUPIN
 
 # ==========================================
 # TRANSFORMATION AND VISUALIZATION UTILITIES
@@ -177,7 +177,7 @@ def run_inference(checkpoint_path, config_path, data_dir, output_dir, cli_ensemb
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
     print(f"📦 [LOAD] Restoring checkpoint from: {os.path.basename(checkpoint_path)}")
-    model = LUPIN.load_from_checkpoint(checkpoint_path, config=cfg, map_location=device, weights_only=False)
+    model = GenLUPIN.load_from_checkpoint(checkpoint_path, config=cfg, map_location=device, weights_only=False)
     model.to(device)
     model.eval()
     torch.set_grad_enabled(False)
@@ -245,9 +245,9 @@ if __name__ == "__main__":
     parser.add_argument("--ens", type=int, default=None, help="Override number of ensembles (e.g., --ens 1)")
     args = parser.parse_args()
 
-    CHECKPOINT = "GenLUPIN_Duplication\model_ckpt\genlupin.ckpt"
-    CONFIG = "GenLUPIN_Duplication\config\inference_config.yaml"
-    DATA_DIR = "GenLUPIN_Duplication\dataset_samples"
-    OUTPUT_DIR = "GenLUPIN_Duplication\outputs\GenLUPIN_Results"
+    CHECKPOINT = "model_ckpt/genlupin.ckpt"
+    CONFIG = "config/inference_config.yaml"
+    DATA_DIR = "dataset_samples"
+    OUTPUT_DIR = "outputs/GenLUPIN_Results"
 
     run_inference(CHECKPOINT, CONFIG, DATA_DIR, OUTPUT_DIR, cli_ensembles=args.ens)

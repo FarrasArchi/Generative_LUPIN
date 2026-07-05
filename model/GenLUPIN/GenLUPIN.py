@@ -4,7 +4,7 @@ from modelcomponents import RainNet as RN
 try: from edm_conditional import EDMPrecondConditional
 except ImportError: import sys; sys.path.append('.'); from edm_conditional import EDMPrecondConditional
 
-class LUPIN(pl.LightningModule):
+class GenLUPIN(pl.LightningModule):
     def __init__(self, config):
         super().__init__()
         self.save_hyperparameters()

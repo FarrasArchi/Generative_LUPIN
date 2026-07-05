@@ -1,7 +1,7 @@
 model:
   name: GenerativeLUPIN
   lr: 2e-4
-  pretrained_mfunet_path: "GenLUPIN_Duplication\model_ckpt\mfunet.ckpt"
+  pretrained_mfunet_path: "GenLUPIN_Duplication/model_ckpt/mfunet.ckpt"
   train_leadtimes: 6
   apply_differencing: True
   
