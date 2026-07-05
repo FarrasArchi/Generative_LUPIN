@@ -2,45 +2,23 @@
 GenLUPIN: Physics-Informed Score-Based Diffusion in a Lagrangian Framework
 Standardized Inference Pipeline for MWE (Minimal Working Example)
 
-FIXED VERSION
--------------
-The previous version called `model(x)` (i.e. `forward()`) directly and used
-its first return value as the forecast. `forward()` only returns:
-
-    cond, mu, mf = model(x)
-
-    - cond : the Lagrangian-warped input (or its diff), NOT a forecast
-    - mu   : the extrapolated/advected baseline
-    - mf   : the raw motion field
-
-None of these three tensors is the actual generative forecast. The real
-forecast is produced by `_iterative_prediction()` / `predict_step()`, which:
-
-  1. Calls `forward()` to get (cond, mu, mf)
-  2. Builds the conditioning tensor `ct = cat([cond, mu])`
-  3. Runs the EDM stochastic diffusion sampler on `advf_network`, conditioned
-     on `ct`, to generate a *residual*
-  4. Adds that residual to `mu` to get the final prediction for this leadtime:
-         y_hat = mu + stochastic_sampler_edm(advf_network, ct, mu.shape)
-  5. Rolls the input window forward, appending `y_hat` as the new last frame,
-     and repeats for the next leadtime (autoregressive rollout)
-
-This script reimplements that loop directly (since we're running outside
-`pl.Trainer.predict`), so ensembling now correctly re-samples the stochastic
-diffusion process on every member, instead of repeating a deterministic
-`forward()` call.
+This script manages the autoregressive rollout and conditional diffusion sampling 
+for the GenLUPIN architecture outside of the standard PyTorch Lightning Trainer.
+It exports probabilistic ensembles into analysis-ready formats (.npy, .h5, .png).
 """
 
 import os
 import glob
-import torch
-import h5py
 import argparse
 import numpy as np
+import h5py
+import torch
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 from omegaconf import OmegaConf
+
 from model.GenLUPIN.GenLUPIN import GenLUPIN
+
 
 # ==========================================
 # TRANSFORMATION AND VISUALIZATION UTILITIES
@@ -57,8 +35,7 @@ def inverse_lograinrate(log_matrix: np.ndarray) -> np.ndarray:
 def plot_dynamic_comparison(gt_rainrate, pred_rainrate, anchor_time, output_path):
     """
     Generates a comparative visualization grid dynamically based on the number
-    of predicted frames, utilizing the standardized PySteps meteorological
-    colormap.
+    of predicted frames, utilizing the standardized PySteps meteorological colormap.
     """
     num_pred_frames = pred_rainrate.shape[0]
 
@@ -119,21 +96,13 @@ def pad_or_crop(tensor, target_size=336):
 
 
 # ==========================================
-# CORE FORECAST LOOP (mirrors _iterative_prediction / predict_step)
+# CORE FORECAST LOOP 
 # ==========================================
 def run_forecast(model, x_input, n_leadtimes):
     """
-    Reimplements LUPIN._iterative_prediction() for inference outside of
-    pl.Trainer.predict(). For each leadtime:
-
-        cond, mu, mf = model(x)               # forward() -> Lagrangian warp + baseline
-        ct = cat([cond, mu])                  # conditioning for the diffusion sampler
-        y_hat = mu + stochastic_sampler_edm(advf_network, ct, mu.shape)
-
-    then the window `x` is rolled forward and the new frame appended, exactly
-    as done in training/validation, before moving to the next leadtime.
-
-    Returns a tensor of shape [n_leadtimes, H, W] (batch size assumed 1).
+    Executes the autoregressive prediction loop for a single ensemble member.
+    Extracts the Lagrangian condition and advected baseline, then samples 
+    the thermodynamic residual via EDM preconditioning.
     """
     x = x_input.clone()
     y_seq = []
@@ -146,13 +115,13 @@ def run_forecast(model, x_input, n_leadtimes):
         residual = model.stochastic_sampler_edm(model.advf_network, ct, mu.shape)
         y_hat = mu + residual
 
-        y_seq.append(y_hat.squeeze(0).squeeze(0))  # drop batch & leadtime=1 dims -> [H, W]
+        y_seq.append(y_hat.squeeze(0).squeeze(0))
 
-        # Autoregressive roll: drop oldest frame, append this leadtime's prediction
+        # Autoregressive roll: drop oldest frame, append predicted frame
         x = torch.roll(x, -1, dims=1)
         x[:, -1] = y_hat.squeeze()
 
-    return torch.stack(y_seq, dim=0)  # [n_leadtimes, H, W]
+    return torch.stack(y_seq, dim=0)
 
 
 # ==========================================
@@ -164,15 +133,16 @@ def run_inference(checkpoint_path, config_path, data_dir, output_dir, cli_ensemb
     npy_dir = os.path.join(output_dir, "npy_data")
     h5_dir = os.path.join(output_dir, "h5_data")
     png_dir = os.path.join(output_dir, "visualizations")
-    for d in [npy_dir, h5_dir, png_dir]:
-        os.makedirs(d, exist_ok=True)
+    
+    for directory in [npy_dir, h5_dir, png_dir]:
+        os.makedirs(directory, exist_ok=True)
 
     cfg = OmegaConf.load(config_path)
 
-    # OVERRIDE: Prioritize CLI argument over YAML
+    # Prioritize CLI argument over YAML defaults
     num_ensembles = cli_ensembles if cli_ensembles is not None else cfg.prediction.num_ensembles
     n_leadtimes = cfg.prediction.predict_leadtimes
-    print(f"⚙️  [CONFIG] Executing with {num_ensembles} ensembles per sample, {n_leadtimes} leadtimes.")
+    print(f"⚙️  [CONFIG] Executing with {num_ensembles} ensembles per sample, {n_leadtimes} lead times.")
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
@@ -196,13 +166,8 @@ def run_inference(checkpoint_path, config_path, data_dir, output_dir, cli_ensemb
 
         x_tensor = torch.tensor(inputs_np, dtype=torch.float32).unsqueeze(0)
         x_tensor = pad_or_crop(x_tensor, target_size=336).to(device)
-        # NOTE: forward() expects a 5-channel input. It internally pads 5->6
-        # channels (via torch.cat([x, x[:, -1:]], dim=1)) ONLY for feeding
-        # mfunet_network; `x_lagrangian`/`cond` are built from the original
-        # (unpadded) x. Passing 6 channels here skips that adapter entirely
-        # and produces cond with 1 extra channel, causing a channel-count
-        # mismatch in advf_network (5 expected vs 6 actual, i.e. 6 vs 7
-        # once concatenated with the noisy residual x_hat).
+        
+        # Ensure the model receives exactly 5 historical frames prior to inference mapping
         x_tensor_sliced = x_tensor[:, -5:, :, :]
 
         ensemble_preds = []
@@ -211,8 +176,9 @@ def run_inference(checkpoint_path, config_path, data_dir, output_dir, cli_ensemb
             ensemble_preds.append(pred.cpu().numpy())
             print(f"   -> Ensemble member [{e + 1}/{num_ensembles}] generated.")
 
-        ensemble_array = np.stack(ensemble_preds, axis=0)  # [ensemble, leadtime, H, W]
+        ensemble_array = np.stack(ensemble_preds, axis=0) 
 
+        # Spatially align ground truth to match the prediction dimensions
         if targets_np.shape[1] != 336:
             start_h = (targets_np.shape[1] - 336) // 2
             start_w = (targets_np.shape[2] - 336) // 2
@@ -221,6 +187,7 @@ def run_inference(checkpoint_path, config_path, data_dir, output_dir, cli_ensemb
         num_pred_frames = ensemble_array.shape[1]
         targets_np_sliced = targets_np[:num_pred_frames, :, :]
 
+        # --- EXPORT DATA ARCHIVES ---
         npy_path = os.path.join(npy_dir, f"pred_{safe_name}.npy")
         np.save(npy_path, {'prediction': ensemble_array, 'ground_truth': targets_np_sliced})
 
@@ -230,7 +197,7 @@ def run_inference(checkpoint_path, config_path, data_dir, output_dir, cli_ensemb
             hf_out.create_dataset('ground_truth', data=targets_np_sliced, compression="gzip")
             hf_out.attrs['anchor_time'] = anchor
 
-        # Execute VST Inverse Transformation (Log -> Linear)
+        # --- GENERATE QUALITATIVE VISUALIZATION ---
         gt_linear = inverse_lograinrate(targets_np_sliced)
         pred_linear_member0 = inverse_lograinrate(ensemble_array[0])
 
@@ -245,6 +212,7 @@ if __name__ == "__main__":
     parser.add_argument("--ens", type=int, default=None, help="Override number of ensembles (e.g., --ens 1)")
     args = parser.parse_args()
 
+    # Standardized paths for repository structure
     CHECKPOINT = "model_ckpt/genlupin.ckpt"
     CONFIG = "config/inference_config.yaml"
     DATA_DIR = "dataset_samples"
