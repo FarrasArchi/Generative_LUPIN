@@ -1,8 +1,8 @@
 """GenLUPIN Model"""
 import numpy as np, torch, torch.nn as nn, torch.nn.functional as F, torchvision.transforms.functional as TF, pytorch_lightning as pl, math
 from modelcomponents import RainNet as RN
-try: from edm_conditional import EDMPrecondConditional
-except ImportError: import sys; sys.path.append('.'); from edm_conditional import EDMPrecondConditional
+try: from edm.edm_conditional import EDMPrecondConditional
+except ImportError: import sys; sys.path.append('.'); from GenLUPIN_Duplication.edm.edm_conditional import EDMPrecondConditional
 
 class GenLUPIN(pl.LightningModule):
     def __init__(self, config):
