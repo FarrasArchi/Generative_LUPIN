@@ -1,0 +1,46 @@
+model:
+  name: GenerativeLUPIN
+  lr: 2e-4
+  pretrained_mfunet_path: "/content/GenLUPIN_Duplication/mfunet-logcosh.ckpt"
+  train_leadtimes: 6
+  apply_differencing: True
+  
+  diffusion_network: 'SongUNet'
+  sigma_min: 0.002
+  sigma_max: 80.0
+  sigma_data: 0.5
+  rho: 7
+  num_steps: 18
+  S_churn: 0
+  S_min: 0
+  S_max: .inf
+  S_noise: 1
+
+  mfunet:
+    input_shape: [5, 336, 336]
+    kernel_size: 3
+    mode: motion_field
+    conv_shape: [["1", [5, 4]], ["2", [4, 8]], ["3", [8, 16]], ["4", [16, 32]], ["5", [32, 64]], ["6", [96, 32]], ["7", [48, 16]], ["8", [24, 8]], ["9", [12, 2]]]
+
+  advfunet:
+    input_shape: [4, 336, 336]
+    kernel_size: 3
+    mode: regression
+    conv_shape: []
+
+  loss:
+    name: rmse
+    regularized: False
+    discount_rate: 0.0
+    kwargs: {}
+
+train_params:
+  device: cuda
+  verif_leadtimes: 6
+  lr_scheduler:
+    name: reduce_lr_on_plateau
+    kwargs: {mode: min, factor: 0.5, patience: 5, threshold: 0.0001, min_lr: 1e-6}
+
+prediction:
+  num_ensembles: 30
+  predict_leadtimes: 6
