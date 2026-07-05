@@ -35,8 +35,10 @@ Generative_LUPIN/
 ├── edm/                                # Elucidated Diffusion Models (EDM) core modules
 │
 ├── evaluation_jupyter_notebooks/       # Evaluation and visualization scripts
-│   ├── evaluation_genlupin_model.ipynb # Notebook for evaluating GenLUPIN independently
-│   └── evaluation_all_models.ipynb     # Notebook for generating comparative paper figures
+│   ├── evaluation_results_all_models/  # Pre-computed evaluation metrics (.json) for all models
+│   ├── prediction_results_all_models/  # Lightweight (sliced) HDF5 samples for GitHub visual grids
+│   ├── evaluation_genlupin_model.ipynb # Notebook for evaluating GenLUPIN metrics independently
+│   └── evaluation_all_models.ipynb     # Notebook for generating comparative paper figures & spatial plotting
 │
 ├── model/                              # Model architecture definitions
 │   └── GenLUPIN/
@@ -45,9 +47,10 @@ Generative_LUPIN/
 ├── modelcomponents/                    # Reusable neural network blocks (RainNet, U-Net)
 │
 ├── model_ckpt/                         # Directory for pre-trained weights
-│   └── genlupin.ckpt                   # GenLUPIN model checkpoint (download instructions below)
+│   ├── genlupin.ckpt                   # GenLUPIN generative model checkpoint 
+│   └── mfunet.ckpt                     # Pre-trained Motion Field U-Net checkpoint
 │
-├── outputs/                            # Target directory for predictions and evaluation metrics
+├── outputs/                            # Target directory for local predictions and generated metrics
 │
 ├── inference_genlupin.py               # Main CLI script for generating probabilistic ensembles
 └── requirements.txt                    # Python environment dependencies
@@ -99,12 +102,16 @@ This notebook automatically reads the generated `.npy` files and computes standa
 
 ## 6. Comparative Evaluation & Visualization (Paper Figures)
 
-To reproduce the exact quantitative plots and figures presented in the manuscript (comparing GenLUPIN against LINDA, LUPIN, STEPS, and DiffCast), utilize the comprehensive visualization notebook:
+To reproduce the exact quantitative plots and qualitative spatial visual grids presented in the manuscript (comparing GenLUPIN against LINDA, LUPIN, STEPS, and DiffCast), utilize the comprehensive visualization notebook:
 
 ```bash
 evaluation_jupyter_notebooks/evaluation_all_models.ipynb
 ```
-This notebook parses the pre-computed `.json` evaluation logs of all models and renders publication-ready, high-resolution figures (PEP-8 compliant).
+This notebook serves two primary purposes for the manuscript:
+
+1. Quantitative Plots: Parses the pre-computed JSON evaluation logs located in evaluation_results_all_models/ to render publication-ready, high-resolution figures.
+
+2. Spatial Visual Grids: Utilizes the lightweight, sliced HDF5 samples located in prediction_results_all_models/ to dynamically generate comparative meteorological grids with inset zooms, allowing reviewers to verify the spatial fidelity without requiring the massive full-scale datasets.
 
 ---
 
