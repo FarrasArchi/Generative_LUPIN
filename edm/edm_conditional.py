@@ -1,15 +1,41 @@
-import sys
+"""
+EDM-conditional wrapper around the NVIDIA EDM (Elucidated Diffusion Models)
+network implementations, adapted to accept an additional conditioning tensor.
+
+This module resolves the vendored `edm/` package location dynamically
+(relative to this file's own location on disk) instead of a hardcoded
+absolute path, so the code runs identically regardless of where the
+repository is cloned (local machine, Google Colab, a remote server, etc.).
+"""
+
 import os
+import sys
+
 import torch
-import numpy as np
 
+# --- Dynamic resolution of the vendored EDM package location ---
+# This assumes `edm/` lives as a sibling directory to this file, matching
+# the repository layout:
+#   <repo_root>/edm_conditional.py
+#   <repo_root>/edm/torch_utils/
+#   <repo_root>/edm/training/
+_EDM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "edm")
 
-EDM_PATH = "/content/GenLUPIN_Duplication/edm"
-if EDM_PATH not in sys.path:
-    sys.path.insert(0, EDM_PATH)  
+if not os.path.isdir(_EDM_PATH):
+    raise FileNotFoundError(
+        f"Expected vendored EDM package at '{_EDM_PATH}', but it does not exist. "
+        "Check that the 'edm/' directory is present alongside this file."
+    )
 
+if _EDM_PATH not in sys.path:
+    sys.path.insert(0, _EDM_PATH)
+
+# These imports rely on `edm/` being on sys.path (inserted above), matching
+# the original NVIDIA EDM codebase's own internal import style
+# (e.g. `edm/training/networks.py` itself does `from torch_utils import persistence`).
 from torch_utils import persistence
 from training import networks
+
 
 @persistence.persistent_class
 class EDMPrecondConditional(torch.nn.Module):

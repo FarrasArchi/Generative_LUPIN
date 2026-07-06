@@ -3,6 +3,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
 Official PyTorch implementation of the paper: **"GenLUPIN: Physics-Informed Score-Based Diffusion in a Lagrangian Framework for Spectrally Consistent Precipitation Nowcasting"**.
 
@@ -30,29 +31,32 @@ Generative_LUPIN/
 │   └── inference_config.yaml           # Hyperparameters for diffusion and network
 │
 ├── dataset_samples/                    # Minimal Working Example (MWE) dataset
-│   └── *.h5                            # 18 extreme convective storm events (Malý Javorník)
 │
 ├── edm/                                # Elucidated Diffusion Models (EDM) core modules
+│   ├── dnnlib/                         # Core utilities and configuration
+│   ├── torch_utils/                    # PyTorch helper functions
+│   ├── training/                       # Contains networks.py
+│   ├── edm_conditional.py              # Conditional diffusion sampler
+│   └── LICENSE.txt                     # NVIDIA EDM License
 │
 ├── evaluation_jupyter_notebooks/       # Evaluation and visualization scripts
 │   ├── evaluation_results_all_models/  # Pre-computed evaluation metrics (.json) for all models
 │   ├── prediction_results_all_models/  # Lightweight (sliced) HDF5 samples for GitHub visual grids
-│   ├── evaluation_genlupin_model.ipynb # Notebook for evaluating GenLUPIN metrics independently
-│   └── evaluation_all_models.ipynb     # Notebook for generating comparative paper figures & spatial plotting
+│   ├── evaluation_all_models.ipynb     # Notebook for generating comparative paper figures & spatial plotting
+│   └── evaluation_genlupin_model.ipynb # Notebook for evaluating GenLUPIN metrics independently
 │
 ├── model/                              # Model architecture definitions
 │   └── GenLUPIN/
 │       └── GenLUPIN.py                 # Core LightningModule mapping the Lagrangian diffusion
 │
-├── modelcomponents/                    # Reusable neural network blocks (RainNet, U-Net)
-│
 ├── model_ckpt/                         # Directory for pre-trained weights
-│   ├── genlupin.ckpt                   # GenLUPIN generative model checkpoint 
-│   └── mfunet.ckpt                     # Pre-trained Motion Field U-Net checkpoint
 │
-├── outputs/                            # Target directory for local predictions and generated metrics
+├── modelcomponents/                    # Reusable neural network blocks
+│   └── RainNet/                        # RainNet architecture implementation
 │
+├── .gitignore                          # Git ignore configurations
 ├── inference_genlupin.py               # Main CLI script for generating probabilistic ensembles
+├── README.md                           # Repository documentation
 └── requirements.txt                    # Python environment dependencies
 ```
 
@@ -109,11 +113,26 @@ evaluation_jupyter_notebooks/evaluation_all_models.ipynb
 ```
 This notebook serves two primary purposes for the manuscript:
 
-1. Quantitative Plots: Parses the pre-computed JSON evaluation logs located in evaluation_results_all_models/ to render publication-ready, high-resolution figures.
+1. **Quantitative Plots:** Parses the pre-computed JSON evaluation logs located in evaluation_results_all_models/ to render publication-ready, high-resolution figures.
 
-2. Spatial Visual Grids: Utilizes the lightweight, sliced HDF5 samples located in prediction_results_all_models/ to dynamically generate comparative meteorological grids with inset zooms, allowing reviewers to verify the spatial fidelity without requiring the massive full-scale datasets.
+2. **Spatial Visual Grids:** Utilizes the lightweight, sliced HDF5 samples located in prediction_results_all_models/ to dynamically generate comparative meteorological grids with inset zooms, allowing reviewers to verify the spatial fidelity without requiring the massive full-scale datasets.
 
 ---
+## Acknowledgments
+
+This repository builds upon and adapts several excellent open-source implementations. We gratefully acknowledge the following authors and institutions:
+
+* **RainNet** architecture (`modelcomponents/RainNet/`), adapted from the official implementation:
+  Ayzel, G.: *RainNet: a convolutional neural network for radar-based precipitation nowcasting*. GitHub repository, [https://github.com/hydrogo/rainnet](https://github.com/hydrogo/rainnet), 2020.
+  
+* **EDM (Elucidated Diffusion Models)** core modules (`edm/`), utilized from NVIDIA's official implementation. 
+  * All material is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License** (CC BY-NC-SA 4.0). See `edm/LICENSE.txt` for details.
+  * *Citation:* Karras, T., Aittala, M., Aila, T., & Laine, S. (2022). *Elucidating the Design Space of Diffusion-Based Generative Models*. Proc. NeurIPS. [Link](https://github.com/NVlabs/edm)
+
+* **LUPIN** architecture constraints and baseline evaluation methodology. Our implementation builds upon:
+  * The LUPIN repository by **KInIT** (Kempelen Institute of Intelligent Technologies): [https://github.com/kinit-sk/LUPIN](https://github.com/kinit-sk/LUPIN).
+  * Which originally expands upon the Lagrangian CNN framework by **Ritvanen et al. (2023)**: *Advection-free Convolutional Neural Network for Convective Rainfall Nowcasting* ([FMI GitHub](https://github.com/fmidev/lagrangian-convolutional-neural-network)).
+
 
 ## Citation
 If you find this code or dataset useful for your research, please cite our paper:
