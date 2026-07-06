@@ -16,7 +16,7 @@ GenLUPIN is a generative deep learning framework designed to resolve the generat
 Clone this repository to your local machine or cloud environment (e.g., Google Colab, AWS, or local server):
 
 ```bash
-git clone [https://github.com/FarrasArchi/Generative_LUPIN.git](https://github.com/FarrasArchi/Generative_LUPIN.git)
+git clone https://github.com/FarrasArchi/Generative_LUPIN.git
 cd Generative_LUPIN
 ```
 
@@ -124,6 +124,7 @@ This repository builds upon and adapts several excellent open-source implementat
 
 * **RainNet** architecture (`modelcomponents/RainNet/`), adapted from the official implementation:
   Ayzel, G.: *RainNet: a convolutional neural network for radar-based precipitation nowcasting*. GitHub repository, [https://github.com/hydrogo/rainnet](https://github.com/hydrogo/rainnet), 2020.
+  RainNet architecture was originally published in article [_RainNet: a convolutional neural network for radar-based precipitation nowcasting_](https://publishup.uni-potsdam.de/opus4-ubp/frontdoor/deliver/index/docId/47294/file/pmnr964.pdf).
   
 * **EDM (Elucidated Diffusion Models)** core modules (`edm/`), utilized from NVIDIA's official implementation. 
   * All material is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License** (CC BY-NC-SA 4.0). See `edm/LICENSE.txt` for details.

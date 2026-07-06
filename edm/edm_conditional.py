@@ -19,7 +19,7 @@ import torch
 #   <repo_root>/edm_conditional.py
 #   <repo_root>/edm/torch_utils/
 #   <repo_root>/edm/training/
-_EDM_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "edm")
+_EDM_PATH = os.path.dirname(os.path.abspath(__file__))
 
 if not os.path.isdir(_EDM_PATH):
     raise FileNotFoundError(
