@@ -1,7 +1,16 @@
+# Byte-compiled / runtime cache
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 .ipynb_checkpoints/
+
+# Local outputs & editor/OS artifacts
 outputs/
-.DS_Store
 .vscode/
-*.egg-info/
+.DS_Store
+Thumbs.db
+
+# Ignore derivative HDF5 datasets; preserve raw demo radar scans
+*.h5
+*.hdf5
+!demo_raw/*.h5
