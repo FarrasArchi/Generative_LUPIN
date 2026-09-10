@@ -7,7 +7,7 @@
 [![Data License: CC BY-NC-ND 4.0](https://img.shields.io/badge/Data_License-CC_BY--NC--ND_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
 
 Official PyTorch implementation of the research paper:  
-**"GenLUPIN: Physics-Informed Score-Based Diffusion in a Lagrangian Framework for Spectrally Consistent Precipitation Nowcasting"** (*IEEE Access*, Early Access).
+**"GenLUPIN: Physics-Informed Score-Based Diffusion in a Lagrangian Framework for Spectrally Consistent Precipitation Nowcasting"** (*IEEE Access*, Vol. 14, 2026).
 
 GenLUPIN is a generative deep learning framework designed to resolve the generative trilemma in meso-$\gamma$ scale precipitation nowcasting. By conditionally guiding a Probability Flow Ordinary Differential Equation (PF-ODE) diffusion process within a frozen Lagrangian advection manifold, GenLUPIN suppresses unphysical hallucinations, preserves spectral power across the Kolmogorov energy cascade, and prevents advective phase drift.
 
@@ -172,14 +172,13 @@ This research builds upon and adapts several open-source implementations:
 If you find this codebase or methodology useful in your research, please cite our article:
 
 ```bibtex
-@article{archi2026genlupin,
-  author  = {Archi, M. Muhammad Farras and Arifin, Ajib Setyo and Gunawan, Dadang},
+@article{maggaukang2026genlupin,
+  author  = {Maggaukang, Muhammad Farras Archi and Arifin, Ajib Setyo and Gunawan, Dadang},
   journal = {IEEE Access},
   title   = {GenLUPIN: Physics-Informed Score-Based Diffusion in a Lagrangian Framework for Spectrally Consistent Precipitation Nowcasting},
   year    = {2026},
-  volume  = {},
-  number  = {},
-  pages   = {1--1},
+  volume  = {14},
+  pages   = {136071--136088},
   doi     = {10.1109/ACCESS.2026.3730270}
 }
 ```
